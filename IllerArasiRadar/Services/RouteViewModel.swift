@@ -24,7 +24,7 @@ class RouteViewModel: ObservableObject {
         do {
             cities = try await api.fetchCities()
         } catch {
-            errorMessage = "İller yüklenemedi: \(error.localizedDescription)"
+            errorMessage = "İl listesi yüklenemedi. İnternet bağlantınızı kontrol edin."
         }
     }
     
@@ -57,7 +57,7 @@ class RouteViewModel: ObservableObject {
                     toDistrict = nil
                 }
             } catch {
-                errorMessage = "İlçeler yüklenemedi: \(error.localizedDescription)"
+                errorMessage = "\(city.Name) ilçeleri yüklenemedi. Lütfen tekrar deneyin."
             }
         }
     }
@@ -96,7 +96,14 @@ class RouteViewModel: ObservableObject {
                 corridorCount: data.CorridorCount
             )
         } catch {
-            errorMessage = error.localizedDescription
+            let nsError = error as NSError
+            if nsError.code == NSURLErrorNotConnectedToInternet || nsError.code == NSURLErrorTimedOut {
+                errorMessage = "İnternet bağlantısı yok. Lütfen bağlantınızı kontrol edin."
+            } else if nsError.code == NSURLErrorCannotFindHost || nsError.code == NSURLErrorCannotConnectToHost {
+                errorMessage = "Sunucuya ulaşılamıyor. Lütfen daha sonra tekrar deneyin."
+            } else {
+                errorMessage = "Rota oluşturulamadı. Lütfen tekrar deneyin."
+            }
         }
         
         isLoading = false
